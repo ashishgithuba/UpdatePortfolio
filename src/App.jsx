@@ -350,7 +350,7 @@ function App() {
       </section>
 
       {/* About Section */}
-      <section id="about" className="py-24 px-6 border-t border-slate-800/60">
+      <section id="about" className="py-24 px-6 border-t border-slate-800/60 scroll-mt-20">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-4 mb-12">
             <h2 className="text-3xl md:text-4xl font-extrabold text-white">About Me</h2>
@@ -408,7 +408,7 @@ function App() {
       </section>
 
       {/* Experience Section */}
-      <section id="experience" className="py-24 px-6 bg-slate-900/30 border-t border-slate-800/60">
+      <section id="experience" className="py-24 px-6 bg-slate-900/30 border-t border-slate-800/60 scroll-mt-20">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-4 mb-12">
             <h2 className="text-3xl md:text-4xl font-extrabold text-white">Professional Experience</h2>
@@ -445,7 +445,7 @@ function App() {
       </section>
 
       {/* Projects Section */}
-      <section id="projects" className="py-24 px-6 border-t border-slate-800/60">
+      <section id="projects" className="py-24 px-6 border-t border-slate-800/60 scroll-mt-20">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-wrap justify-between items-center gap-6 mb-12">
             <div>
@@ -569,7 +569,7 @@ function App() {
       )}
 
       {/* Skills Section */}
-      <section id="skills" className="py-24 px-6 bg-slate-900/30 border-t border-slate-800/60">
+      <section id="skills" className="py-24 px-6 bg-slate-900/30 border-t border-slate-800/60 scroll-mt-20">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-4 mb-12">
             <h2 className="text-3xl md:text-4xl font-extrabold text-white">Technical Skills</h2>
@@ -655,7 +655,7 @@ function App() {
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-24 px-6 border-t border-slate-800/60">
+      <section id="contact" className="py-24 px-6 border-t border-slate-800/60 scroll-mt-20">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-4">Contact Me</h2>
