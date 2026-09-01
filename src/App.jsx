@@ -35,6 +35,7 @@ const themes = {
     textGradient: "from-blue-400 via-indigo-400 to-cyan-400",
     glow1: "bg-blue-600/10",
     glow2: "bg-indigo-600/10",
+    cursorSpotlight: "rgba(59, 130, 246, 0.12)",
     badge: "bg-blue-500/10 text-blue-400 border-blue-500/20"
   },
   emerald: {
@@ -47,6 +48,7 @@ const themes = {
     textGradient: "from-emerald-400 via-teal-400 to-cyan-400",
     glow1: "bg-emerald-600/10",
     glow2: "bg-teal-600/10",
+    cursorSpotlight: "rgba(16, 185, 129, 0.12)",
     badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
   },
   purple: {
@@ -59,6 +61,7 @@ const themes = {
     textGradient: "from-purple-400 via-pink-400 to-rose-400",
     glow1: "bg-purple-600/10",
     glow2: "bg-pink-600/10",
+    cursorSpotlight: "rgba(168, 85, 247, 0.12)",
     badge: "bg-purple-500/10 text-purple-400 border-purple-500/20"
   }
 };
@@ -127,12 +130,25 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [activeTab, setActiveTab] = useState('All');
   
+  // Interactive Cursor Motion State
+  const [mousePos, setMousePos] = useState({ x: -200, y: -200 });
+
   // Contact Form State
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const t = themes[currentTheme];
+
+  // Mouse move listener for smooth ambient glowing spotlight
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      setMousePos({ x: e.clientX, y: e.clientY });
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
 
   // Typing effect
   useEffect(() => {
@@ -222,8 +238,20 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 font-['Plus_Jakarta_Sans',sans-serif] selection:bg-blue-500/30 relative">
+    <div className="min-h-screen bg-[#030712] text-slate-100 font-['Plus_Jakarta_Sans',sans-serif] selection:bg-blue-500/30 relative overflow-hidden">
       
+      {/* Interactive Cursor Spotlight Motion Effect */}
+      <div 
+        className="fixed pointer-events-none z-30 transition-transform duration-75 ease-out rounded-full blur-[100px]"
+        style={{
+          width: '500px',
+          height: '500px',
+          left: `${mousePos.x - 250}px`,
+          top: `${mousePos.y - 250}px`,
+          background: `radial-gradient(circle, ${t.cursorSpotlight} 0%, rgba(0,0,0,0) 70%)`
+        }}
+      />
+
       {/* Toast Notification */}
       {copiedText && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 border border-slate-700 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2">
