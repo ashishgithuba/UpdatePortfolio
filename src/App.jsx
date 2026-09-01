@@ -35,7 +35,9 @@ const themes = {
     textGradient: "from-blue-400 via-indigo-400 to-cyan-400",
     glow1: "bg-blue-600/10",
     glow2: "bg-indigo-600/10",
-    cursorSpotlight: "rgba(59, 130, 246, 0.12)",
+    cursorSpotlight: "rgba(59, 130, 246, 0.15)",
+    cursorDot: "bg-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.8)]",
+    cursorRing: "border-blue-400/50 bg-blue-500/10",
     badge: "bg-blue-500/10 text-blue-400 border-blue-500/20"
   },
   emerald: {
@@ -48,7 +50,9 @@ const themes = {
     textGradient: "from-emerald-400 via-teal-400 to-cyan-400",
     glow1: "bg-emerald-600/10",
     glow2: "bg-teal-600/10",
-    cursorSpotlight: "rgba(16, 185, 129, 0.12)",
+    cursorSpotlight: "rgba(16, 185, 129, 0.15)",
+    cursorDot: "bg-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.8)]",
+    cursorRing: "border-emerald-400/50 bg-emerald-500/10",
     badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
   },
   purple: {
@@ -61,7 +65,9 @@ const themes = {
     textGradient: "from-purple-400 via-pink-400 to-rose-400",
     glow1: "bg-purple-600/10",
     glow2: "bg-pink-600/10",
-    cursorSpotlight: "rgba(168, 85, 247, 0.12)",
+    cursorSpotlight: "rgba(168, 85, 247, 0.15)",
+    cursorDot: "bg-purple-400 shadow-[0_0_12px_rgba(168,85,247,0.8)]",
+    cursorRing: "border-purple-400/50 bg-purple-500/10",
     badge: "bg-purple-500/10 text-purple-400 border-purple-500/20"
   }
 };
@@ -130,8 +136,9 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [activeTab, setActiveTab] = useState('All');
   
-  // Interactive Cursor Motion State
+  // Custom Dual Cursor State
   const [mousePos, setMousePos] = useState({ x: -200, y: -200 });
+  const [isHovered, setIsHovered] = useState(false);
 
   // Contact Form State
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
@@ -140,10 +147,14 @@ function App() {
 
   const t = themes[currentTheme];
 
-  // Mouse move listener for smooth ambient glowing spotlight
+  // Mouse movement and hover detection for custom cursor
   useEffect(() => {
     const handleMouseMove = (e) => {
       setMousePos({ x: e.clientX, y: e.clientY });
+
+      const target = e.target;
+      const isInteractive = target.closest('button, a, input, textarea, [role="button"], .cursor-pointer');
+      setIsHovered(!!isInteractive);
     };
 
     window.addEventListener('mousemove', handleMouseMove);
@@ -240,9 +251,32 @@ function App() {
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 font-['Plus_Jakarta_Sans',sans-serif] selection:bg-blue-500/30 relative overflow-hidden">
       
-      {/* Interactive Cursor Spotlight Motion Effect */}
+      {/* Custom Glowing Center Cursor Dot */}
       <div 
-        className="fixed pointer-events-none z-30 transition-transform duration-75 ease-out rounded-full blur-[100px]"
+        className={`fixed pointer-events-none z-50 w-2.5 h-2.5 rounded-full ${t.cursorDot} transition-transform duration-75 ease-out hidden md:block`}
+        style={{
+          left: `${mousePos.x - 5}px`,
+          top: `${mousePos.y - 5}px`,
+          transform: isHovered ? 'scale(1.8)' : 'scale(1)'
+        }}
+      />
+
+      {/* Custom Outer Trailing Expanding Magnetic Ring */}
+      <div 
+        className={`fixed pointer-events-none z-40 border rounded-full ${t.cursorRing} transition-all duration-200 ease-out hidden md:block`}
+        style={{
+          width: isHovered ? '48px' : '32px',
+          height: isHovered ? '48px' : '32px',
+          left: isHovered ? `${mousePos.x - 24}px` : `${mousePos.y - 16}px`,
+          left: `${mousePos.x - (isHovered ? 24 : 16)}px`,
+          top: `${mousePos.y - (isHovered ? 24 : 16)}px`,
+          backdropFilter: isHovered ? 'blur(4px)' : 'none'
+        }}
+      />
+
+      {/* Interactive Cursor Ambient Background Spotlight */}
+      <div 
+        className="fixed pointer-events-none z-30 transition-transform duration-100 ease-out rounded-full blur-[110px]"
         style={{
           width: '500px',
           height: '500px',
