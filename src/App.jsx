@@ -74,8 +74,28 @@ const themes = {
 
 const projectsData = [
   {
+    id: "livnex",
+    title: "Livnex",
+    projectType: "Personal",
+    liveUrl: "https://livnex.vercel.app/login",
+    subtitle: "Multi-Tenant PG & Resident Management Platform",
+    category: "Full Stack SaaS",
+    tags: ["React.js", "Node.js", "Express.js", "PostgreSQL", "Socket.io", "Tailwind CSS"],
+    shortDesc: "A comprehensive multi-tenant platform for managing PG accommodations, resident onboarding, and rent tracking.",
+    fullDesc: "Livnex is a robust Multi-Tenant PG & Resident Management Platform designed to streamline operations for PG owners and enhance the experience for residents. The platform supports role-based access control, automated rent collection, real-time notifications, and resident complaint management.",
+    highlights: [
+      "Multi-tenant architecture supporting multiple PG properties from a single administrative dashboard.",
+      "Automated resident onboarding and KYC document management.",
+      "Real-time rent tracking, payment reminders, and digital receipt generation.",
+      "Built-in ticketing system for resident complaints and maintenance requests.",
+      "Role-Based Access Control (RBAC) for property owners, managers, and residents."
+    ],
+    gradient: "from-blue-600 to-indigo-600"
+  },
+  {
     id: "smartops",
     title: "SmartOps",
+    projectType: "Company",
     subtitle: "Multi-Tenant Restaurant & Hospitality Management SaaS",
     category: "Full Stack SaaS",
     tags: ["React.js", "Node.js", "Express.js", "PostgreSQL", "Socket.io", "Sequelize ORM", "Hugging Face AI", "ExcelJS"],
@@ -93,6 +113,7 @@ const projectsData = [
   {
     id: "idcrm",
     title: "IDCRM & Asha School Platform",
+    projectType: "Company",
     subtitle: "Multi-Tenant Educational System & Mobile Backends",
     category: "Educational System",
     tags: ["React.js", "Node.js", "Express.js", "PostgreSQL", "Firebase FCM", "Multer", "XLSX", "JWT"],
@@ -110,6 +131,7 @@ const projectsData = [
   {
     id: "employeid",
     title: "EmployeID",
+    projectType: "Company",
     subtitle: "Enterprise Digital Business Card & Identity Platform",
     category: "Enterprise SaaS",
     tags: ["Node.js", "Express.js", "PostgreSQL", "Bcrypt", "Winston", "Helmet", "Node-cron"],
@@ -134,8 +156,7 @@ function App() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [copiedText, setCopiedText] = useState('');
   const [selectedProject, setSelectedProject] = useState(null);
-  const [activeTab, setActiveTab] = useState('All');
-  
+
   // Custom Dual Cursor State
   const [mousePos, setMousePos] = useState({ x: -200, y: -200 });
   const [isHovered, setIsHovered] = useState(false);
@@ -240,19 +261,64 @@ function App() {
     setTimeout(() => setFormSubmitted(false), 5000);
   };
 
-  const filteredProjects = activeTab === 'All' 
-    ? projectsData 
-    : projectsData.filter(p => p.category.toLowerCase().includes(activeTab.toLowerCase()));
+  const companyProjects = projectsData.filter(p => p.projectType === 'Company');
+  const personalProjects = projectsData.filter(p => p.projectType === 'Personal');
 
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const ProjectCard = ({ project }) => (
+    <div
+      onClick={() => setSelectedProject(project)}
+      className={`group bg-slate-900/60 rounded-3xl border border-slate-800/80 overflow-hidden ${t.hoverBorder} transition-all hover:bg-slate-900/80 cursor-pointer flex flex-col justify-between shadow-xl backdrop-blur-xl hover:-translate-y-1`}
+    >
+      <div>
+        <div className={`h-44 bg-gradient-to-br ${project.gradient} p-6 flex flex-col justify-between relative overflow-hidden`}>
+          <div className="flex justify-between items-center z-10">
+            <div className="flex gap-2">
+              <span className="px-3.5 py-1 bg-black/40 backdrop-blur-md rounded-full text-white text-xs font-medium border border-white/20">
+                {project.projectType}
+              </span>
+              <span className="px-3.5 py-1 bg-black/40 backdrop-blur-md rounded-full text-white text-xs font-medium border border-white/20">
+                {project.category}
+              </span>
+            </div>
+            <div className="p-2 bg-white/10 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-md flex items-center gap-1">
+              <ArrowUpRight size={18} />
+            </div>
+          </div>
+          <h3 className="text-2xl font-black text-white z-10">{project.title}</h3>
+        </div>
+
+        <div className="p-6 space-y-3">
+          <p className={`text-xs ${t.primary} font-semibold`}>{project.subtitle}</p>
+          <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">{project.shortDesc}</p>
+        </div>
+      </div>
+
+      <div className="px-6 pb-6 pt-2">
+        <div className="flex flex-wrap gap-1.5">
+          {project.tags.slice(0, 4).map(tag => (
+            <span key={tag} className="px-2.5 py-1 bg-slate-800/80 text-[11px] text-slate-300 rounded-lg border border-slate-700/50 font-medium">
+              {tag}
+            </span>
+          ))}
+          {project.tags.length > 4 && (
+            <span className={`px-2.5 py-1 ${t.badge} text-[11px] rounded-lg font-medium`}>
+              +{project.tags.length - 4} more
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 font-['Plus_Jakarta_Sans',sans-serif] selection:bg-blue-500/30 relative overflow-hidden">
-      
+
       {/* Custom Glowing Center Cursor Dot */}
-      <div 
+      <div
         className={`fixed pointer-events-none z-50 w-2.5 h-2.5 rounded-full ${t.cursorDot} transition-transform duration-75 ease-out hidden md:block`}
         style={{
           left: `${mousePos.x - 5}px`,
@@ -262,7 +328,7 @@ function App() {
       />
 
       {/* Custom Outer Trailing Expanding Magnetic Ring */}
-      <div 
+      <div
         className={`fixed pointer-events-none z-40 border rounded-full ${t.cursorRing} transition-all duration-200 ease-out hidden md:block`}
         style={{
           width: isHovered ? '48px' : '32px',
@@ -275,7 +341,7 @@ function App() {
       />
 
       {/* Interactive Cursor Ambient Background Spotlight */}
-      <div 
+      <div
         className="fixed pointer-events-none z-30 transition-transform duration-100 ease-out rounded-full blur-[110px]"
         style={{
           width: '500px',
@@ -318,25 +384,25 @@ function App() {
           {/* Palette Theme Selector */}
           <div className="flex items-center gap-3">
             <div className="flex items-center bg-slate-900/90 border border-slate-800 p-1.5 rounded-2xl gap-1.5 shadow-inner">
-              <button 
+              <button
                 onClick={() => setCurrentTheme('blue')}
                 className={`w-6 h-6 rounded-xl bg-blue-500 transition-transform ${currentTheme === 'blue' ? 'scale-110 ring-2 ring-blue-400' : 'opacity-60 hover:opacity-100'}`}
                 title="Ocean Sapphire Theme"
               />
-              <button 
+              <button
                 onClick={() => setCurrentTheme('emerald')}
                 className={`w-6 h-6 rounded-xl bg-emerald-500 transition-transform ${currentTheme === 'emerald' ? 'scale-110 ring-2 ring-emerald-400' : 'opacity-60 hover:opacity-100'}`}
                 title="Emerald Cyber Theme"
               />
-              <button 
+              <button
                 onClick={() => setCurrentTheme('purple')}
                 className={`w-6 h-6 rounded-xl bg-purple-500 transition-transform ${currentTheme === 'purple' ? 'scale-110 ring-2 ring-purple-400' : 'opacity-60 hover:opacity-100'}`}
                 title="Royal Violet Theme"
               />
             </div>
 
-            <button 
-              onClick={() => scrollTo('contact')} 
+            <button
+              onClick={() => scrollTo('contact')}
               className={`bg-gradient-to-r ${t.btnGradient} text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-lg transition-all hover:scale-105 active:scale-95 hidden sm:block`}
             >
               Connect With Me
@@ -372,16 +438,16 @@ function App() {
           </p>
 
           <div className="flex flex-wrap gap-4 justify-center">
-            <button 
-              onClick={() => scrollTo('projects')} 
+            <button
+              onClick={() => scrollTo('projects')}
               className={`bg-gradient-to-r ${t.btnGradient} text-white px-8 py-3.5 rounded-xl font-semibold shadow-xl transition-all flex items-center gap-2 hover:scale-105 active:scale-95`}
             >
               View Featured Projects <ChevronDown size={18} />
             </button>
-            <a 
-              href="https://github.com/ashishgithuba" 
-              target="_blank" 
-              rel="noreferrer" 
+            <a
+              href="https://github.com/ashishgithuba"
+              target="_blank"
+              rel="noreferrer"
               className="bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-800 px-8 py-3.5 rounded-xl font-semibold transition-all flex items-center gap-2 hover:scale-105 active:scale-95 shadow-md"
             >
               <GithubIcon size={18} /> GitHub Profile
@@ -435,7 +501,7 @@ function App() {
               <h3 className="text-white font-bold border-b border-slate-800 pb-3 flex items-center gap-2 text-lg">
                 <UserCheck size={20} className={t.primary} /> Executive Overview
               </h3>
-              
+
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between items-center bg-slate-800/40 p-3.5 rounded-2xl border border-slate-700/40">
                   <span className="text-slate-400">Email</span>
@@ -509,68 +575,41 @@ function App() {
       {/* Projects Section */}
       <section id="projects" className="py-24 px-6 border-t border-slate-800/60 scroll-mt-20">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-wrap justify-between items-center gap-6 mb-12">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-white">Featured Projects</h2>
-              <p className="text-slate-400 text-sm mt-1">Click cards to expand full technical features & architecture details.</p>
+          <div className="mb-16">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-white">Featured Projects</h2>
+            <p className="text-slate-400 text-sm mt-1">Click cards to expand full technical features & architecture details.</p>
+          </div>
+
+          {/* Company Projects Swimlane */}
+          <div className="mb-20 relative">
+            <div className="flex items-center gap-4 mb-8 border-b border-slate-800/80 pb-4">
+              <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-2xl">
+                <Briefcase className="text-blue-400" size={24} />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-white">Enterprise & Company Work</h3>
+                <p className="text-slate-400 text-sm mt-0.5">Production-grade systems built during my professional tenure.</p>
+              </div>
             </div>
-            
-            {/* Filter Tabs */}
-            <div className="flex gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800">
-              {['All', 'SaaS', 'Educational'].map(tab => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-5 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === tab ? `bg-gradient-to-r ${t.btnGradient} text-white shadow-md` : 'text-slate-400 hover:text-white'}`}
-                >
-                  {tab}
-                </button>
-              ))}
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {companyProjects.map(p => <ProjectCard key={p.id} project={p} />)}
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredProjects.map((project) => (
-              <div 
-                key={project.id}
-                onClick={() => setSelectedProject(project)}
-                className={`group bg-slate-900/60 rounded-3xl border border-slate-800/80 overflow-hidden ${t.hoverBorder} transition-all hover:bg-slate-900/80 cursor-pointer flex flex-col justify-between shadow-xl backdrop-blur-xl hover:-translate-y-1`}
-              >
-                <div>
-                  <div className={`h-44 bg-gradient-to-br ${project.gradient} p-6 flex flex-col justify-between relative overflow-hidden`}>
-                    <div className="flex justify-between items-center z-10">
-                      <span className="px-3.5 py-1 bg-black/40 backdrop-blur-md rounded-full text-white text-xs font-medium border border-white/20">
-                        {project.category}
-                      </span>
-                      <div className="p-2 bg-white/10 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-md">
-                        <ArrowUpRight size={18} />
-                      </div>
-                    </div>
-                    <h3 className="text-2xl font-black text-white z-10">{project.title}</h3>
-                  </div>
-
-                  <div className="p-6 space-y-3">
-                    <p className={`text-xs ${t.primary} font-semibold`}>{project.subtitle}</p>
-                    <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">{project.shortDesc}</p>
-                  </div>
-                </div>
-
-                <div className="px-6 pb-6 pt-2">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.tags.slice(0, 4).map(tag => (
-                      <span key={tag} className="px-2.5 py-1 bg-slate-800/80 text-[11px] text-slate-300 rounded-lg border border-slate-700/50 font-medium">
-                        {tag}
-                      </span>
-                    ))}
-                    {project.tags.length > 4 && (
-                      <span className={`px-2.5 py-1 ${t.badge} text-[11px] rounded-lg font-medium`}>
-                        +{project.tags.length - 4} more
-                      </span>
-                    )}
-                  </div>
-                </div>
+          {/* Personal Projects Swimlane */}
+          <div className="relative">
+            <div className="flex items-center gap-4 mb-8 border-b border-slate-800/80 pb-4">
+              <div className="p-3 bg-purple-500/10 border border-purple-500/30 rounded-2xl">
+                <Sparkles className="text-purple-400" size={24} />
               </div>
-            ))}
+              <div>
+                <h3 className="text-2xl font-bold text-white">Personal Projects & Innovations</h3>
+                <p className="text-slate-400 text-sm mt-0.5">Independent ventures, side-projects, and experiments.</p>
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {personalProjects.map(p => <ProjectCard key={p.id} project={p} />)}
+            </div>
           </div>
         </div>
       </section>
@@ -581,9 +620,14 @@ function App() {
           <div className="bg-[#0b0f19] border border-slate-700/80 max-w-2xl w-full rounded-3xl overflow-hidden shadow-2xl relative max-h-[90vh] flex flex-col">
             <div className={`p-6 bg-gradient-to-r ${selectedProject.gradient} flex justify-between items-start`}>
               <div>
-                <span className="px-3.5 py-1 bg-black/40 backdrop-blur-md text-white text-xs font-semibold rounded-full border border-white/20">
-                  {selectedProject.category}
-                </span>
+                <div className="flex gap-2 mb-2">
+                  <span className="px-3.5 py-1 bg-black/40 backdrop-blur-md text-white text-xs font-semibold rounded-full border border-white/20">
+                    {selectedProject.projectType}
+                  </span>
+                  <span className="px-3.5 py-1 bg-black/40 backdrop-blur-md text-white text-xs font-semibold rounded-full border border-white/20">
+                    {selectedProject.category}
+                  </span>
+                </div>
                 <h3 className="text-3xl font-extrabold text-white mt-2">{selectedProject.title}</h3>
                 <p className="text-white/80 text-sm mt-1">{selectedProject.subtitle}</p>
               </div>
@@ -621,7 +665,19 @@ function App() {
               </div>
             </div>
 
-            <div className="p-4 bg-slate-900/80 border-t border-slate-800 flex justify-end">
+            <div className="p-4 bg-slate-900/80 border-t border-slate-800 flex justify-between items-center">
+              {selectedProject.liveUrl ? (
+                <a
+                  href={selectedProject.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold rounded-xl transition-all flex items-center gap-2"
+                >
+                  <ExternalLink size={14} /> Visit Live Platform
+                </a>
+              ) : (
+                <div />
+              )}
               <button onClick={() => setSelectedProject(null)} className={`px-6 py-2.5 bg-gradient-to-r ${t.btnGradient} text-white text-xs font-semibold rounded-xl transition-all hover:scale-105`}>
                 Close Window
               </button>
@@ -729,7 +785,7 @@ function App() {
           <div className="grid md:grid-cols-2 gap-10">
             {/* Direct Contact Cards */}
             <div className="space-y-4">
-              <div 
+              <div
                 onClick={() => copyToClipboard('ashishkumarsingh8512@gmail.com', 'Email')}
                 className={`bg-slate-900/60 border border-slate-800/80 p-5 rounded-2xl flex items-center gap-4 cursor-pointer ${t.hoverBorder} transition-all group backdrop-blur-xl shadow-lg`}
               >
@@ -742,7 +798,7 @@ function App() {
                 </div>
               </div>
 
-              <div 
+              <div
                 onClick={() => copyToClipboard('+918863933610', 'Phone')}
                 className={`bg-slate-900/60 border border-slate-800/80 p-5 rounded-2xl flex items-center gap-4 cursor-pointer ${t.hoverBorder} transition-all group backdrop-blur-xl shadow-lg`}
               >
@@ -782,7 +838,7 @@ function App() {
                 <form onSubmit={handleFormSubmit} className="space-y-4">
                   <div>
                     <label className="block text-xs font-medium text-slate-400 mb-1.5">Your Name</label>
-                    <input 
+                    <input
                       type="text"
                       required
                       value={contactForm.name}
@@ -793,7 +849,7 @@ function App() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-400 mb-1.5">Your Email</label>
-                    <input 
+                    <input
                       type="email"
                       required
                       value={contactForm.email}
@@ -804,7 +860,7 @@ function App() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-400 mb-1.5">Message</label>
-                    <textarea 
+                    <textarea
                       required
                       rows={4}
                       value={contactForm.message}
@@ -813,7 +869,7 @@ function App() {
                       className="w-full bg-slate-800/50 border border-slate-700/60 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors resize-none"
                     />
                   </div>
-                  <button 
+                  <button
                     type="submit"
                     disabled={isSubmitting}
                     className={`w-full py-3 bg-gradient-to-r ${t.btnGradient} text-white font-semibold rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
