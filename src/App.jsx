@@ -148,6 +148,166 @@ const projectsData = [
   }
 ];
 
+// ════════════════════════════════════════════════════════════════════════════
+// Animated Fog (from top) + Floating Particles Background
+// ════════════════════════════════════════════════════════════════════════════
+const AnimatedBackground = ({ themeKey }) => {
+  const canvasRef = React.useRef(null);
+
+  const THEME = {
+    blue:    { c: [[59,130,246],[99,102,241],[6,182,212]] },
+    emerald: { c: [[16,185,129],[20,184,166],[6,182,212]] },
+    purple:  { c: [[168,85,247],[236,72,153],[139,92,246]] },
+  };
+
+  const themeVideoFilter = {
+    blue:    'hue-rotate(0deg) saturate(1.15) brightness(1.05)',
+    emerald: 'hue-rotate(90deg) saturate(1.25) brightness(1.0)',
+    purple:  'hue-rotate(265deg) saturate(1.3) brightness(1.1)',
+  };
+
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let animId;
+
+    const setSize = () => {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    setSize();
+    window.addEventListener('resize', setSize);
+
+    const cols = (THEME[themeKey] || THEME.blue).c;
+    const W = () => canvas.width;
+    const H = () => canvas.height;
+
+    // Floating particles (drifting dots with soft halos)
+    const particles = Array.from({ length: 90 }, () => ({
+      x:   Math.random() * window.innerWidth,
+      y:   Math.random() * window.innerHeight,
+      r:   0.6 + Math.random() * 1.8,
+      vy: -(0.15 + Math.random() * 0.45),
+      vx:  (Math.random() - 0.5) * 0.25,
+      a:   0.25 + Math.random() * 0.55,
+      ci:  Math.floor(Math.random() * 3),
+      ph:  Math.random() * Math.PI * 2,
+      gR:  6 + Math.random() * 10,
+    }));
+
+    // Ambient floating soft orbs in background
+    const orbs = Array.from({ length: 6 }, (_, i) => ({
+      x:  Math.random() * window.innerWidth,
+      y:  Math.random() * window.innerHeight,
+      r:  140 + Math.random() * 180,
+      vx: (Math.random() * 0.12 + 0.04) * (Math.random() > 0.5 ? 1 : -1),
+      vy: (Math.random() * 0.09 + 0.03) * (Math.random() > 0.5 ? 1 : -1),
+      a:  0.06 + Math.random() * 0.06,
+      ci: i % 3,
+      ph: Math.random() * Math.PI * 2,
+    }));
+
+    const draw = () => {
+      const cw = W(), ch = H();
+      ctx.clearRect(0, 0, cw, ch);
+
+      // ── Draw ambient glowing orbs ──────────────────────────────────────
+      ctx.globalCompositeOperation = 'screen';
+      orbs.forEach(o => {
+        o.x  += o.vx;  o.y  += o.vy;  o.ph += 0.005;
+        if (o.x < -o.r)     o.x = cw + o.r;
+        if (o.x > cw + o.r) o.x = -o.r;
+        if (o.y < -o.r)     o.y = ch + o.r;
+        if (o.y > ch + o.r) o.y = -o.r;
+        const [r, g, b] = cols[o.ci];
+        const pulse  = 1 + 0.15 * Math.sin(o.ph);
+        const radius = o.r * pulse * 2;
+        const alpha  = o.a * (0.8 + 0.2 * Math.sin(o.ph));
+        const g2 = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, radius);
+        g2.addColorStop(0,    `rgba(${r},${g},${b},${alpha})`);
+        g2.addColorStop(0.4,  `rgba(${r},${g},${b},${alpha * 0.4})`);
+        g2.addColorStop(1,    `rgba(${r},${g},${b},0)`);
+        ctx.fillStyle = g2;
+        ctx.beginPath(); ctx.arc(o.x, o.y, radius, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // ── Draw floating particles ────────────────────────────────────────
+      ctx.globalCompositeOperation = 'source-over';
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.ph += 0.025;
+        if (p.y < -10) { p.y = ch + 10; p.x = Math.random() * cw; }
+        if (p.x < 0)     p.x = cw;
+        if (p.x > cw)    p.x = 0;
+
+        const [r, g, b] = cols[p.ci];
+        const pulse = 1 + 0.28 * Math.sin(p.ph);
+        const alpha = p.a * (0.7 + 0.3 * Math.sin(p.ph));
+        const gR    = p.gR * pulse;
+
+        // Glow halo
+        const gp = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, gR);
+        gp.addColorStop(0,    `rgba(${r},${g},${b},${alpha * 0.55})`);
+        gp.addColorStop(0.45, `rgba(${r},${g},${b},${alpha * 0.18})`);
+        gp.addColorStop(1,    `rgba(${r},${g},${b},0)`);
+        ctx.fillStyle = gp;
+        ctx.beginPath(); ctx.arc(p.x, p.y, gR, 0, Math.PI * 2); ctx.fill();
+
+        // Particle core
+        ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * pulse, 0, Math.PI * 2); ctx.fill();
+      });
+
+      animId = requestAnimationFrame(draw);
+    };
+
+    draw();
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', setSize);
+    };
+  }, [themeKey]);
+
+  return (
+    <>
+      {/* ── Realistic Top-down Animated Billowing Smoke / Fog (from phianinfotec reference) ── */}
+      {/* Absolute to page top (Hero area) so it smoothly rolls in from ceiling and doesn't block scrolled sections */}
+      <div 
+        className="absolute top-0 left-0 right-0 h-[620px] md:h-[720px] pointer-events-none overflow-hidden"
+        style={{
+          zIndex: 0,
+          maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.7) 45%, rgba(0,0,0,0) 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.7) 45%, rgba(0,0,0,0) 100%)',
+        }}
+      >
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full h-full object-cover opacity-60 transition-all duration-700"
+          style={{
+            mixBlendMode: 'screen',
+            filter: themeVideoFilter[themeKey] || themeVideoFilter.blue,
+          }}
+        >
+          <source src="/top-fog.mp4" type="video/mp4" />
+        </video>
+        {/* Soft dark bottom fade into page background */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#030712]/30 to-[#030712] pointer-events-none" />
+      </div>
+
+      {/* ── HTML5 Canvas: Floating Particles + Glowing Ambient Orbs (Fixed across entire site) ── */}
+      <canvas
+        ref={canvasRef}
+        className="fixed inset-0 pointer-events-none"
+        style={{ zIndex: 0 }}
+      />
+    </>
+  );
+};
+// ════════════════════════════════════════════════════════════════════════════
+
 function App() {
   const [scrolled, setScrolled] = useState(false);
   const [currentTheme, setCurrentTheme] = useState('blue');
@@ -317,6 +477,9 @@ function App() {
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 font-['Plus_Jakarta_Sans',sans-serif] selection:bg-blue-500/30 relative overflow-hidden">
 
+      {/* ── Full-page Animated Fog + Particles + Orbs Background ── */}
+      <AnimatedBackground themeKey={currentTheme} />
+
       {/* Custom Glowing Center Cursor Dot */}
       <div
         className={`fixed pointer-events-none z-50 w-2.5 h-2.5 rounded-full ${t.cursorDot} transition-transform duration-75 ease-out hidden md:block`}
@@ -412,12 +575,9 @@ function App() {
       </nav>
 
       {/* Hero Section */}
-      <section className="min-h-screen flex items-center justify-center pt-24 px-6 relative overflow-hidden">
-        {/* Dynamic Glowing Ambient Lights */}
-        <div className={`absolute top-1/4 left-1/3 w-[600px] h-[600px] ${t.glow1} rounded-full blur-[160px] pointer-events-none transition-all duration-700`} />
-        <div className={`absolute bottom-1/4 right-1/3 w-[600px] h-[600px] ${t.glow2} rounded-full blur-[160px] pointer-events-none transition-all duration-700`} />
+      <section className="min-h-screen flex items-center justify-center pt-24 px-6 relative overflow-hidden" style={{zIndex:1}}>
 
-        <div className="max-w-4xl mx-auto text-center z-10">
+        <div className="max-w-4xl mx-auto text-center relative" style={{zIndex:10}}>
           <div className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-900/80 border border-slate-800 ${t.primary} text-xs font-semibold mb-8 shadow-sm backdrop-blur-md`}>
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> Available for Full-Time Roles • Bengaluru, KA
           </div>
@@ -433,8 +593,8 @@ function App() {
             </span>
           </div>
 
-          <p className="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
-            Full Stack Developer with 1+ year experience building web applications using <span className="text-slate-200 font-semibold">JavaScript, React.js, Node.js, Express.js, PostgreSQL</span>, and <span className="text-slate-200 font-semibold">Spring Boot</span>.
+          <p className="text-lg md:text-xl text-slate-100 max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
+            Full Stack Developer with <span className={`font-bold ${t.primary}`}>1+ year experience</span> building web applications using <span className="text-white font-semibold">JavaScript, React.js, Node.js, Express.js, PostgreSQL</span>, and <span className="text-white font-semibold">Spring Boot</span>.
           </p>
 
           <div className="flex flex-wrap gap-4 justify-center">
@@ -455,7 +615,7 @@ function App() {
           </div>
 
           {/* Key Metrics Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mt-16 pt-10 border-t border-slate-800/80">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mt-16 pt-10">
             <div className="p-5 rounded-2xl bg-slate-900/50 border border-slate-800/80 backdrop-blur-md">
               <div className={`text-3xl font-extrabold ${t.primary}`}>1+ Year</div>
               <div className="text-xs text-slate-400 mt-1 font-medium">Industry Experience</div>
@@ -478,22 +638,24 @@ function App() {
       </section>
 
       {/* About Section */}
-      <section id="about" className="py-24 px-6 border-t border-slate-800/60 scroll-mt-20">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-4 mb-12">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-white">About Me</h2>
-            <div className="h-px bg-slate-800 flex-1" />
+      <section id="about" className="py-24 px-6 scroll-mt-20 relative z-10">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-12">
+            <div className="flex items-center gap-3 mb-2">
+              <div className={`w-1 h-8 rounded-full bg-gradient-to-b ${t.btnGradient}`} />
+              <h2 className="text-3xl md:text-4xl font-extrabold text-white">About Me</h2>
+            </div>
           </div>
-          <div className="grid md:grid-cols-2 gap-10 text-slate-300 leading-relaxed text-base">
-            <div className="space-y-4">
+          <div className="grid md:grid-cols-2 gap-10 leading-relaxed text-base">
+            <div className="space-y-6 text-slate-100 text-base md:text-lg leading-relaxed font-normal">
               <p>
-                Full Stack Developer with 1+ year of hands-on experience building production web applications using JavaScript, React.js, Node.js, Express.js, and PostgreSQL, along with working knowledge of Java and Spring Boot.
+                Full Stack Developer with <span className={`font-bold ${t.primary}`}>1+ year of hands-on experience</span> building production web applications using <span className="text-white font-semibold">JavaScript, React.js, Node.js, Express.js, PostgreSQL</span>, along with working knowledge of <span className="text-white font-semibold">Java</span> and <span className="text-white font-semibold">Spring Boot</span>.
               </p>
               <p>
-                Strong understanding of OOP concepts, Java Collections, REST APIs, SQL query optimization, authentication workflows, RBAC permission models, and real-time WebSockets.
+                Strong understanding of <span className="text-white font-semibold">OOP concepts, Java Collections, REST APIs, SQL query optimization</span>, authentication workflows, <span className="text-white font-semibold">RBAC permission models</span>, and <span className="text-white font-semibold">real-time WebSockets</span>.
               </p>
               <p>
-                Experienced across development workflows utilizing Git, GitHub, Postman, Maven, IntelliJ IDEA, VS Code, and Docker.
+                Experienced across development workflows utilizing <span className="text-white font-semibold">Git, GitHub, Postman, Maven, IntelliJ IDEA, VS Code</span>, and <span className="text-white font-semibold">Docker</span>.
               </p>
             </div>
 
@@ -536,11 +698,14 @@ function App() {
       </section>
 
       {/* Experience Section */}
-      <section id="experience" className="py-24 px-6 bg-slate-900/30 border-t border-slate-800/60 scroll-mt-20">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-4 mb-12">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-white">Professional Experience</h2>
-            <div className="h-px bg-slate-800 flex-1" />
+      <section id="experience" className="py-24 px-6 scroll-mt-20 relative z-10">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-12">
+            <div className="flex items-center gap-3 mb-2">
+              <div className={`w-1 h-8 rounded-full bg-gradient-to-b ${t.btnGradient}`} />
+              <h2 className="text-3xl md:text-4xl font-extrabold text-white">Professional Experience</h2>
+            </div>
+            <p className="text-slate-200 text-sm md:text-base mt-1.5 ml-4 font-medium">Production software engineering and scalable backend development.</p>
           </div>
 
           <div className={`relative pl-8 border-l ${t.borderPrimary} space-y-12`}>
@@ -552,19 +717,19 @@ function App() {
                 <div className="flex flex-wrap justify-between items-start mb-3 gap-2">
                   <div>
                     <h3 className="text-2xl font-bold text-white">UNNI AI LABS PVT LTD</h3>
-                    <div className={`${t.primary} font-medium text-sm mt-0.5`}>Backend Developer / Full Stack Developer (Remote)</div>
+                    <div className={`${t.primary} font-semibold text-sm md:text-base mt-1`}>Backend Developer / Full Stack Developer (Remote)</div>
                   </div>
                   <span className={`px-4 py-1.5 ${t.badge} text-xs font-semibold rounded-full`}>
                     June 2025 – July 2026
                   </span>
                 </div>
 
-                <ul className="list-disc pl-5 text-slate-300 text-sm space-y-2.5 leading-relaxed mt-4">
-                  <li>Developed full-stack applications using React.js, Node.js, Express.js, PostgreSQL, and Sequelize ORM.</li>
-                  <li>Implemented secure RESTful APIs with JWT Authentication and Role-Based Access Control (RBAC).</li>
-                  <li>Built real-time features using Socket.IO and backend modules for multi-tenant applications.</li>
-                  <li>Worked with Java and Spring Boot for backend service development and REST API concepts.</li>
-                  <li>Integrated Firebase and Twilio APIs and used Git, GitHub, Postman, Maven, and Docker across development workflow.</li>
+                <ul className="list-disc pl-5 text-slate-100 text-sm md:text-[15px] space-y-3 leading-relaxed mt-5">
+                  <li>Developed full-stack applications using <span className="text-white font-semibold">React.js, Node.js, Express.js, PostgreSQL</span>, and <span className="text-white font-semibold">Sequelize ORM</span>.</li>
+                  <li>Implemented secure RESTful APIs with <span className="text-white font-semibold">JWT Authentication</span> and <span className="text-white font-semibold">Role-Based Access Control (RBAC)</span>.</li>
+                  <li>Built real-time features using <span className="text-white font-semibold">Socket.IO</span> and backend modules for multi-tenant applications.</li>
+                  <li>Worked with <span className="text-white font-semibold">Java</span> and <span className="text-white font-semibold">Spring Boot</span> for backend service development and REST API concepts.</li>
+                  <li>Integrated <span className="text-white font-semibold">Firebase</span> and <span className="text-white font-semibold">Twilio APIs</span> and used <span className="text-white font-semibold">Git, GitHub, Postman, Maven,</span> and <span className="text-white font-semibold">Docker</span> across development workflow.</li>
                 </ul>
               </div>
             </div>
@@ -573,22 +738,27 @@ function App() {
       </section>
 
       {/* Projects Section */}
-      <section id="projects" className="py-24 px-6 border-t border-slate-800/60 scroll-mt-20">
+      <section id="projects" className="py-24 px-6 scroll-mt-20 relative z-10">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-16">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-white">Featured Projects</h2>
-            <p className="text-slate-400 text-sm mt-1">Click cards to expand full technical features & architecture details.</p>
+          <div className="mb-12">
+            <div className="flex items-center gap-3 mb-2">
+              <div className={`w-1 h-8 rounded-full bg-gradient-to-b ${t.btnGradient}`} />
+              <h2 className="text-3xl md:text-4xl font-extrabold text-white">Featured Projects</h2>
+            </div>
+            <p className="text-slate-200 text-sm md:text-base mt-1.5 ml-4 font-medium flex items-center gap-1.5">
+              <span className={`${t.primary} font-bold`}>✦</span> Click cards to expand full technical features &amp; architecture details.
+            </p>
           </div>
 
           {/* Company Projects Swimlane */}
           <div className="mb-20 relative">
-            <div className="flex items-center gap-4 mb-8 border-b border-slate-800/80 pb-4">
+            <div className="flex items-center gap-4 mb-8 pb-4">
               <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-2xl">
                 <Briefcase className="text-blue-400" size={24} />
               </div>
               <div>
                 <h3 className="text-2xl font-bold text-white">Enterprise & Company Work</h3>
-                <p className="text-slate-400 text-sm mt-0.5">Production-grade systems built during my professional tenure.</p>
+                <p className="text-slate-200 text-sm md:text-base mt-1 font-medium">Production-grade systems built during my professional tenure.</p>
               </div>
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -598,13 +768,13 @@ function App() {
 
           {/* Personal Projects Swimlane */}
           <div className="relative">
-            <div className="flex items-center gap-4 mb-8 border-b border-slate-800/80 pb-4">
+            <div className="flex items-center gap-4 mb-8 pb-4">
               <div className="p-3 bg-purple-500/10 border border-purple-500/30 rounded-2xl">
                 <Sparkles className="text-purple-400" size={24} />
               </div>
               <div>
                 <h3 className="text-2xl font-bold text-white">Personal Projects & Innovations</h3>
-                <p className="text-slate-400 text-sm mt-0.5">Independent ventures, side-projects, and experiments.</p>
+                <p className="text-slate-200 text-sm md:text-base mt-1 font-medium">Independent ventures, side-projects, and experiments.</p>
               </div>
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -687,11 +857,13 @@ function App() {
       )}
 
       {/* Skills Section */}
-      <section id="skills" className="py-24 px-6 bg-slate-900/30 border-t border-slate-800/60 scroll-mt-20">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-4 mb-12">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-white">Technical Skills</h2>
-            <div className="h-px bg-slate-800 flex-1" />
+      <section id="skills" className="py-24 px-6 scroll-mt-20 relative z-10">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-12">
+            <div className="flex items-center gap-3 mb-2">
+              <div className={`w-1 h-8 rounded-full bg-gradient-to-b ${t.btnGradient}`} />
+              <h2 className="text-3xl md:text-4xl font-extrabold text-white">Technical Skills</h2>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
@@ -748,23 +920,89 @@ function App() {
             </div>
           </div>
 
-          {/* Education Section */}
-          <div className="mt-12 bg-slate-900/60 border border-slate-800/80 rounded-3xl p-8 backdrop-blur-xl shadow-xl">
-            <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <GraduationCap className={t.primary} /> Education
-            </h3>
-            <div className="space-y-6 border-l border-slate-800 pl-6">
-              <div>
-                <h4 className="text-lg font-bold text-white">The Oxford College of Engineering, Bengaluru</h4>
-                <p className={`text-sm ${t.primary} font-semibold`}>B.E. in Information Science and Engineering | 2021 – 2025</p>
+          {/* Education Subsection */}
+          <div className="mt-16">
+            <div className="flex items-center gap-3 mb-6">
+              <div className={`p-2.5 ${t.primaryBg} rounded-2xl ${t.primary}`}>
+                <GraduationCap size={22} />
               </div>
               <div>
-                <h4 className="text-lg font-bold text-white">Jay Prakash College, Patna</h4>
-                <p className="text-sm text-slate-400">Senior Secondary (12th Grade), BSEB Board | 2019 – 2021</p>
+                <h3 className="text-2xl font-bold text-white">Education &amp; Qualifications</h3>
+                <p className="text-slate-200 text-sm font-medium">Formal academic foundation and qualifications.</p>
               </div>
-              <div>
-                <h4 className="text-lg font-bold text-white">Delhi Model Public School, Patna</h4>
-                <p className="text-sm text-slate-400">Secondary (10th Grade), CBSE Board | Completed 2019</p>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              {/* Card 1: B.E. */}
+              <div className={`p-6 rounded-3xl bg-slate-900/60 border border-slate-800/80 ${t.hoverBorder} transition-all backdrop-blur-xl shadow-xl flex flex-col justify-between group`}>
+                <div>
+                  <div className="flex justify-between items-start gap-2 mb-4">
+                    <span className={`px-3 py-1 ${t.badge} text-xs font-semibold rounded-full`}>
+                      B.E. Degree
+                    </span>
+                    <span className="text-xs text-slate-300 font-medium">
+                      2021 – 2025
+                    </span>
+                  </div>
+                  <h4 className="text-lg font-bold text-white group-hover:text-blue-300 transition-colors leading-snug">
+                    The Oxford College of Engineering
+                  </h4>
+                  <div className="text-xs text-slate-400 mt-1">Bengaluru, Karnataka</div>
+                </div>
+                <div className="mt-5 pt-4 border-t border-slate-800/80">
+                  <div className={`text-sm font-semibold ${t.primary}`}>
+                    Information Science &amp; Engineering
+                  </div>
+                  <div className="text-xs text-slate-300 mt-0.5">Visvesvaraya Technological University</div>
+                </div>
+              </div>
+
+              {/* Card 2: 12th */}
+              <div className={`p-6 rounded-3xl bg-slate-900/60 border border-slate-800/80 ${t.hoverBorder} transition-all backdrop-blur-xl shadow-xl flex flex-col justify-between group`}>
+                <div>
+                  <div className="flex justify-between items-start gap-2 mb-4">
+                    <span className="px-3 py-1 bg-slate-800 text-slate-200 text-xs font-semibold rounded-full border border-slate-700/50">
+                      Senior Secondary (12th)
+                    </span>
+                    <span className="text-xs text-slate-300 font-medium">
+                      2019 – 2021
+                    </span>
+                  </div>
+                  <h4 className="text-lg font-bold text-white group-hover:text-blue-300 transition-colors leading-snug">
+                    Jay Prakash College
+                  </h4>
+                  <div className="text-xs text-slate-400 mt-1">Patna, Bihar</div>
+                </div>
+                <div className="mt-5 pt-4 border-t border-slate-800/80">
+                  <div className="text-sm font-semibold text-slate-200">
+                    Higher Secondary Certificate
+                  </div>
+                  <div className="text-xs text-slate-300 mt-0.5">BSEB Board</div>
+                </div>
+              </div>
+
+              {/* Card 3: 10th */}
+              <div className={`p-6 rounded-3xl bg-slate-900/60 border border-slate-800/80 ${t.hoverBorder} transition-all backdrop-blur-xl shadow-xl flex flex-col justify-between group`}>
+                <div>
+                  <div className="flex justify-between items-start gap-2 mb-4">
+                    <span className="px-3 py-1 bg-slate-800 text-slate-200 text-xs font-semibold rounded-full border border-slate-700/50">
+                      Secondary (10th)
+                    </span>
+                    <span className="text-xs text-slate-300 font-medium">
+                      Completed 2019
+                    </span>
+                  </div>
+                  <h4 className="text-lg font-bold text-white group-hover:text-blue-300 transition-colors leading-snug">
+                    Delhi Model Public School
+                  </h4>
+                  <div className="text-xs text-slate-400 mt-1">Patna, Bihar</div>
+                </div>
+                <div className="mt-5 pt-4 border-t border-slate-800/80">
+                  <div className="text-sm font-semibold text-slate-200">
+                    Secondary School Certificate
+                  </div>
+                  <div className="text-xs text-slate-300 mt-0.5">CBSE Board</div>
+                </div>
               </div>
             </div>
           </div>
@@ -773,12 +1011,12 @@ function App() {
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-24 px-6 border-t border-slate-800/60 scroll-mt-20">
-        <div className="max-w-4xl mx-auto">
+      <section id="contact" className="py-24 px-6 scroll-mt-20 relative z-10">
+        <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-4">Contact Me</h2>
-            <p className="text-slate-400 max-w-xl mx-auto text-sm md:text-base">
-              Send a message below — delivered directly to <span className="text-white font-semibold">ashishkumarsingh8512@gmail.com</span>!
+            <p className="text-slate-200 max-w-xl mx-auto text-base md:text-lg font-medium leading-relaxed">
+              Send a message below — delivered directly to <span className={`text-white font-bold underline decoration-2 ${t.borderPrimary}`}>ashishkumarsingh8512@gmail.com</span>!
             </p>
           </div>
 
@@ -892,7 +1130,7 @@ function App() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 border-t border-slate-800/60 text-center text-slate-500 text-xs bg-[#030611]">
+      <footer className="py-8 text-center text-slate-500 text-xs bg-[#030611]">
         <p>© 2026 Ashish Kumar Singh. Built with React.js & Tailwind CSS.</p>
       </footer>
     </div>
