@@ -155,15 +155,15 @@ const AnimatedBackground = ({ themeKey }) => {
   const canvasRef = React.useRef(null);
 
   const THEME = {
-    blue:    { c: [[59,130,246],[99,102,241],[6,182,212]] },
-    emerald: { c: [[16,185,129],[20,184,166],[6,182,212]] },
-    purple:  { c: [[168,85,247],[236,72,153],[139,92,246]] },
+    blue: { c: [[59, 130, 246], [99, 102, 241], [6, 182, 212]] },
+    emerald: { c: [[16, 185, 129], [20, 184, 166], [6, 182, 212]] },
+    purple: { c: [[168, 85, 247], [236, 72, 153], [139, 92, 246]] },
   };
 
   const themeVideoFilter = {
-    blue:    'hue-rotate(0deg) saturate(1.15) brightness(1.05)',
+    blue: 'hue-rotate(0deg) saturate(1.15) brightness(1.05)',
     emerald: 'hue-rotate(90deg) saturate(1.25) brightness(1.0)',
-    purple:  'hue-rotate(265deg) saturate(1.3) brightness(1.1)',
+    purple: 'hue-rotate(265deg) saturate(1.3) brightness(1.1)',
   };
 
   React.useEffect(() => {
@@ -173,7 +173,7 @@ const AnimatedBackground = ({ themeKey }) => {
     let animId;
 
     const setSize = () => {
-      canvas.width  = window.innerWidth;
+      canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     };
     setSize();
@@ -185,25 +185,25 @@ const AnimatedBackground = ({ themeKey }) => {
 
     // Floating particles (drifting dots with soft halos)
     const particles = Array.from({ length: 90 }, () => ({
-      x:   Math.random() * window.innerWidth,
-      y:   Math.random() * window.innerHeight,
-      r:   0.6 + Math.random() * 1.8,
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 0.6 + Math.random() * 1.8,
       vy: -(0.15 + Math.random() * 0.45),
-      vx:  (Math.random() - 0.5) * 0.25,
-      a:   0.25 + Math.random() * 0.55,
-      ci:  Math.floor(Math.random() * 3),
-      ph:  Math.random() * Math.PI * 2,
-      gR:  6 + Math.random() * 10,
+      vx: (Math.random() - 0.5) * 0.25,
+      a: 0.25 + Math.random() * 0.55,
+      ci: Math.floor(Math.random() * 3),
+      ph: Math.random() * Math.PI * 2,
+      gR: 6 + Math.random() * 10,
     }));
 
     // Ambient floating soft orbs in background
     const orbs = Array.from({ length: 6 }, (_, i) => ({
-      x:  Math.random() * window.innerWidth,
-      y:  Math.random() * window.innerHeight,
-      r:  140 + Math.random() * 180,
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 140 + Math.random() * 180,
       vx: (Math.random() * 0.12 + 0.04) * (Math.random() > 0.5 ? 1 : -1),
       vy: (Math.random() * 0.09 + 0.03) * (Math.random() > 0.5 ? 1 : -1),
-      a:  0.06 + Math.random() * 0.06,
+      a: 0.06 + Math.random() * 0.06,
       ci: i % 3,
       ph: Math.random() * Math.PI * 2,
     }));
@@ -215,19 +215,19 @@ const AnimatedBackground = ({ themeKey }) => {
       // ── Draw ambient glowing orbs ──────────────────────────────────────
       ctx.globalCompositeOperation = 'screen';
       orbs.forEach(o => {
-        o.x  += o.vx;  o.y  += o.vy;  o.ph += 0.005;
-        if (o.x < -o.r)     o.x = cw + o.r;
+        o.x += o.vx; o.y += o.vy; o.ph += 0.005;
+        if (o.x < -o.r) o.x = cw + o.r;
         if (o.x > cw + o.r) o.x = -o.r;
-        if (o.y < -o.r)     o.y = ch + o.r;
+        if (o.y < -o.r) o.y = ch + o.r;
         if (o.y > ch + o.r) o.y = -o.r;
         const [r, g, b] = cols[o.ci];
-        const pulse  = 1 + 0.15 * Math.sin(o.ph);
+        const pulse = 1 + 0.15 * Math.sin(o.ph);
         const radius = o.r * pulse * 2;
-        const alpha  = o.a * (0.8 + 0.2 * Math.sin(o.ph));
+        const alpha = o.a * (0.8 + 0.2 * Math.sin(o.ph));
         const g2 = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, radius);
-        g2.addColorStop(0,    `rgba(${r},${g},${b},${alpha})`);
-        g2.addColorStop(0.4,  `rgba(${r},${g},${b},${alpha * 0.4})`);
-        g2.addColorStop(1,    `rgba(${r},${g},${b},0)`);
+        g2.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+        g2.addColorStop(0.4, `rgba(${r},${g},${b},${alpha * 0.4})`);
+        g2.addColorStop(1, `rgba(${r},${g},${b},0)`);
         ctx.fillStyle = g2;
         ctx.beginPath(); ctx.arc(o.x, o.y, radius, 0, Math.PI * 2); ctx.fill();
       });
@@ -237,19 +237,19 @@ const AnimatedBackground = ({ themeKey }) => {
       particles.forEach(p => {
         p.x += p.vx; p.y += p.vy; p.ph += 0.025;
         if (p.y < -10) { p.y = ch + 10; p.x = Math.random() * cw; }
-        if (p.x < 0)     p.x = cw;
-        if (p.x > cw)    p.x = 0;
+        if (p.x < 0) p.x = cw;
+        if (p.x > cw) p.x = 0;
 
         const [r, g, b] = cols[p.ci];
         const pulse = 1 + 0.28 * Math.sin(p.ph);
         const alpha = p.a * (0.7 + 0.3 * Math.sin(p.ph));
-        const gR    = p.gR * pulse;
+        const gR = p.gR * pulse;
 
         // Glow halo
         const gp = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, gR);
-        gp.addColorStop(0,    `rgba(${r},${g},${b},${alpha * 0.55})`);
+        gp.addColorStop(0, `rgba(${r},${g},${b},${alpha * 0.55})`);
         gp.addColorStop(0.45, `rgba(${r},${g},${b},${alpha * 0.18})`);
-        gp.addColorStop(1,    `rgba(${r},${g},${b},0)`);
+        gp.addColorStop(1, `rgba(${r},${g},${b},0)`);
         ctx.fillStyle = gp;
         ctx.beginPath(); ctx.arc(p.x, p.y, gR, 0, Math.PI * 2); ctx.fill();
 
@@ -272,7 +272,7 @@ const AnimatedBackground = ({ themeKey }) => {
     <>
       {/* ── Realistic Top-down Animated Billowing Smoke / Fog (from phianinfotec reference) ── */}
       {/* Absolute to page top (Hero area) so it smoothly rolls in from ceiling and doesn't block scrolled sections */}
-      <div 
+      <div
         className="absolute top-0 left-0 right-0 h-[620px] md:h-[720px] pointer-events-none overflow-hidden"
         style={{
           zIndex: 0,
@@ -575,9 +575,9 @@ function App() {
       </nav>
 
       {/* Hero Section */}
-      <section className="min-h-screen flex items-center justify-center pt-24 px-6 relative overflow-hidden" style={{zIndex:1}}>
+      <section className="min-h-screen flex items-center justify-center pt-24 px-6 relative overflow-hidden" style={{ zIndex: 1 }}>
 
-        <div className="max-w-4xl mx-auto text-center relative" style={{zIndex:10}}>
+        <div className="max-w-4xl mx-auto text-center relative" style={{ zIndex: 10 }}>
           <div className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-900/80 border border-slate-800 ${t.primary} text-xs font-semibold mb-8 shadow-sm backdrop-blur-md`}>
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> Available for Full-Time Roles • Bengaluru, KA
           </div>
@@ -720,7 +720,7 @@ function App() {
                     <div className={`${t.primary} font-semibold text-sm md:text-base mt-1`}>Backend Developer / Full Stack Developer (Remote)</div>
                   </div>
                   <span className={`px-4 py-1.5 ${t.badge} text-xs font-semibold rounded-full`}>
-                    June 2025 – July 2026
+                    May 2025 – November 2026
                   </span>
                 </div>
 
